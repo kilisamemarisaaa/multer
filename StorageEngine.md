@@ -26,6 +26,15 @@ The file data will be given to you as a stream (`file.stream`). You should pipe
 this data somewhere, and when you are done, call `cb` with some information on the
 file.
 
+When a request is aborted or fails mid-upload, `file.stream` emits `error`
+followed by `close`. Multer does not own or track your output stream; prefer
+`stream.pipeline(file.stream, out, cb)` (the pattern `DiskStorage` uses) to
+hand the data somewhere. When `file.stream` errors or closes early, `pipeline`
+destroys `out` for you — releasing underlying handles such as open file
+descriptors — and calls your `cb` with the error. This means you do not need
+to listen for `req.on('aborted')` yourself, and you do not need to keep a
+reference to your output stream on the file object.
+
 The information you provide in the callback will be merged with multer's file object,
 and then presented to the user via `req.files`.
 
